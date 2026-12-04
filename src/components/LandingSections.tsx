@@ -392,14 +392,16 @@ export function LandingSections({
             </div>
           </div>
           <div className="relative flex justify-center">
-            <div className="relative overflow-hidden rounded-3xl border border-purple-200/80 bg-gradient-to-br from-purple-100/60 to-fuchsia-100/60 p-3 shadow-inner dark:border-purple-800/50 dark:from-purple-950/60 dark:to-fuchsia-950/40">
-              <Image
-                src="/images/about-contest.png"
-                alt="Programmers collaborating at CodeCarnival 2027"
-                width={640}
-                height={480}
-                className="h-auto w-full rounded-2xl object-cover"
-              />
+            <div className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-purple-200/80 bg-gradient-to-br from-purple-100/60 to-fuchsia-100/60 p-3 shadow-xl shadow-purple-900/10 dark:border-purple-800/50 dark:from-purple-950/60 dark:to-fuchsia-950/40">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+                <Image
+                  src="/images/about-contest.jpg"
+                  alt="Programmers collaborating at CodeCarnival 2027"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover transition-transform duration-500 hover:scale-105"
+                />
+              </div>
             </div>
           </div>
         </div>
