@@ -835,7 +835,48 @@ XXL
 
 
   </div>
+{/* Payment Screenshot Upload */}
 
+  <div className="mt-5">
+
+    <label className="mb-2 block font-semibold text-slate-900 dark:text-white">
+      Payment Screenshot
+    </label>
+
+
+    <div className="rounded-xl border-2 border-dashed border-purple-200 p-6 text-center dark:border-purple-800">
+
+      <Upload className="mx-auto mb-2 text-purple-600"/>
+
+
+      <input
+        type="file"
+        accept="image/*"
+        required
+        onChange={
+          e =>
+            setPaymentFile(
+              e.target.files?.[0] || null
+            )
+        }
+        className="block w-full text-sm"
+      />
+
+
+      {
+        paymentFile && (
+
+          <p className="mt-2 text-sm text-green-600">
+            {paymentFile.name}
+          </p>
+
+        )
+      }
+
+
+    </div>
+
+  </div>
 
 </div>
 
