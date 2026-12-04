@@ -718,140 +718,126 @@ XXL
 
 ))}
 
+
+
 {/* PAYMENT SECTION */}
 
 <div className="rounded-3xl border border-purple-200 bg-white p-6 shadow dark:border-purple-900/50 dark:bg-[#140B29]">
 
+  <div className="mb-5 flex items-center gap-2">
+    <CreditCard className="text-purple-600"/>
 
-<div className="mb-5 flex items-center gap-2">
-
-<CreditCard className="text-purple-600"/>
-
-<h2 className="text-xl font-bold text-slate-900 dark:text-white">
-Payment Verification
-</h2>
-
-</div>
+    <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+      Payment Verification
+    </h2>
+  </div>
 
 
+  {/* Payment Instruction */}
 
-<div className="grid gap-4 md:grid-cols-2">
+  <div className="mb-6 rounded-2xl border border-purple-200 bg-purple-50 p-4 dark:border-purple-800 dark:bg-purple-950/30">
 
-
-<select
-
-value={paymentMethod}
-
-onChange={
-e=>setPaymentMethod(e.target.value)
-}
-
-className="input"
-
->
-
-<option>
-bKash
-</option>
-
-<option>
-Nagad
-</option>
-
-<option>
-Rocket
-</option>
-
-<option>
-Bank
-</option>
+    <h3 className="mb-3 font-bold text-[#54089E] dark:text-fuchsia-300">
+      Payment Instructions
+    </h3>
 
 
-</select>
+    <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
+
+      <p>
+        Registration Fee:
+        <span className="ml-1 font-bold">
+          {teamSize === 1
+            ? "BDT 800"
+            : teamSize === 2
+            ? "BDT 1200"
+            : "BDT 1500"}
+        </span>
+      </p>
 
 
+      <div className="rounded-xl bg-white p-3 dark:bg-[#1C1138]">
 
+        <p className="font-bold text-pink-600">
+          bKash (Send Money)
+        </p>
 
-<input
+        <p className="mt-1">
+          Number: 
+          <span className="ml-1 font-semibold">
+            01XXXXXXXXX
+          </span>
+        </p>
 
-required
-
-placeholder="Transaction ID"
-
-value={transactionId}
-
-onChange={
-e=>setTransactionId(e.target.value)
-}
-
-className="input"
-
-/>
-
-
-</div>
+      </div>
 
 
 
+      <div className="rounded-xl bg-white p-3 dark:bg-[#1C1138]">
+
+        <p className="font-bold text-pink-600">
+          Nagad (Send Money)
+        </p>
+
+        <p className="mt-1">
+          Number:
+          <span className="ml-1 font-semibold">
+            01XXXXXXXXX
+          </span>
+        </p>
+
+      </div>
 
 
-<div className="mt-5">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
+        Payment করার পর Transaction ID এবং Screenshot submit করুন।
+      </p>
 
 
-<label className="mb-2 block font-semibold text-slate-900 dark:text-white">
+    </div>
 
-Payment Screenshot
-
-</label>
-
-
-
-<div className="rounded-xl border-2 border-dashed border-purple-200 p-6 text-center dark:border-purple-800">
-
-<Upload className="mx-auto mb-2 text-purple-600"/>
-
-
-
-<input
-
-type="file"
-
-accept="image/*"
-
-onChange={
-e=>
-setPaymentFile(
-e.target.files?.[0] || null
-)
-}
-
-className="block w-full"
-
-/>
+  </div>
 
 
 
-{
-paymentFile &&
+  <div className="grid gap-4 md:grid-cols-2">
 
-<p className="mt-2 text-sm text-green-600">
 
-{paymentFile.name}
+    <select
+      value={paymentMethod}
+      onChange={
+        e=>setPaymentMethod(e.target.value)
+      }
+      className="input"
+    >
 
-</p>
+      <option value="bKash">
+        bKash
+      </option>
 
-}
+      <option value="Nagad">
+        Nagad
+      </option>
 
+    </select>
+
+
+
+    <input
+      required
+      placeholder="bKash/Nagad Transaction ID"
+      value={transactionId}
+      onChange={
+        e=>setTransactionId(e.target.value)
+      }
+      className="input"
+    />
+
+
+  </div>
 
 
 </div>
-
-
-</div>
-
-
-</div>
-
 
 
 
