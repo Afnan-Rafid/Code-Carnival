@@ -123,6 +123,17 @@ export function Footer() {
             © {new Date().getFullYear()} CodeCarnival 1.0 • Daffodil Polytechnic
             Institute & DPI-CPC. All rights reserved.
           </p>
+          <p className="mt-2 sm:mt-0">
+            Developed by{" "}
+            <a
+              href="https://github.com/Afnan-Rafid"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-[#54089E] transition hover:text-[#D926A9] dark:text-fuchsia-300"
+            >
+              Afnan-Rafid
+            </a>
+          </p>
           <div className="flex items-center gap-5">
             <Link href="/privacy" className="hover:text-[#D926A9]">
               Privacy Policy
