@@ -25,6 +25,7 @@ export default async function HomePage() {
     website: string | null;
     description: string | null;
     logoText: string | null;
+    logoUrl: string | null;
   }> = [];
 
 
@@ -49,103 +50,104 @@ export default async function HomePage() {
 
 
 
-  // try {
-  //   await ensureSeeded();
+  try {
+    // await ensureSeeded();
 
-  //   const [{ value: totalTeams }] = await db
-  //     .select({ value: count() })
-  //     .from(teams);
+    const [{ value: totalTeams }] = await db
+      .select({ value: count() })
+      .from(teams);
 
-  //   const [{ value: verifiedTeams }] = await db
-  //     .select({ value: count() })
-  //     .from(teams)
-  //     .where(eq(teams.registrationStatus, "accepted"));
+    const [{ value: verifiedTeams }] = await db
+      .select({ value: count() })
+      .from(teams)
+      .where(eq(teams.registrationStatus, "accepted"));
 
-  //   const [{ value: polytechnicTeams }] = await db
-  //     .select({ value: count() })
-  //     .from(teams)
-  //     .where(eq(teams.category, "Polytechnic"));
+    const [{ value: polytechnicTeams }] = await db
+      .select({ value: count() })
+      .from(teams)
+      .where(eq(teams.category, "Polytechnic"));
 
-  //   const [{ value: schoolTeams }] = await db
-  //     .select({ value: count() })
-  //     .from(teams)
-  //     .where(eq(teams.category, "School"));
+    const [{ value: schoolTeams }] = await db
+      .select({ value: count() })
+      .from(teams)
+      .where(eq(teams.category, "School"));
 
-  //   const [{ value: totalMembers }] = await db
-  //     .select({
-  //       value: sql<number>`coalesce(sum(${teams.memberCount}), 0)`
-  //     })
-  //     .from(teams);
-
-
-  //   stats = {
-  //     totalTeams,
-  //     verifiedTeams,
-  //     polytechnicTeams,
-  //     schoolTeams,
-  //     totalParticipants: Number(totalMembers) || 0,
-  //   };
+    const [{ value: totalMembers }] = await db
+      .select({
+        value: sql<number>`coalesce(sum(${teams.memberCount}), 0)`
+      })
+      .from(teams);
 
 
-  //   sponsorList = await db
-  //     .select({
-  //       id: sponsors.id,
-  //       name: sponsors.name,
-  //       tier: sponsors.tier,
-  //       website: sponsors.website,
-  //       description: sponsors.description,
-  //       logoText: sponsors.logoText,
-  //     })
-  //     .from(sponsors)
-  //     .orderBy(
-  //       asc(sponsors.displayOrder),
-  //       asc(sponsors.id)
-  //     );
+    stats = {
+      totalTeams,
+      verifiedTeams,
+      polytechnicTeams,
+      schoolTeams,
+      totalParticipants: Number(totalMembers) || 0,
+    };
 
 
-
-  //   faqList = await db
-  //     .select({
-  //       id: faqs.id,
-  //       question: faqs.question,
-  //       answer: faqs.answer,
-  //       category: faqs.category,
-  //     })
-  //     .from(faqs)
-  //     .orderBy(
-  //       asc(faqs.displayOrder),
-  //       asc(faqs.id)
-  //     );
+    sponsorList = await db
+      .select({
+        id: sponsors.id,
+        name: sponsors.name,
+        tier: sponsors.tier,
+        website: sponsors.website,
+        description: sponsors.description,
+        logoText: sponsors.logoText,
+        logoUrl: sponsors.logoUrl,
+      })
+      .from(sponsors)
+      .orderBy(
+        asc(sponsors.displayOrder),
+        asc(sponsors.id)
+      );
 
 
 
-  //   announcementList = await db
-  //     .select({
-  //       id: announcements.id,
-  //       title: announcements.title,
-  //       content: announcements.content,
-  //       type: announcements.type,
-  //       createdAt: announcements.createdAt,
-  //     })
-  //     .from(announcements)
-  //     .where(
-  //       eq(announcements.isPublished, true)
-  //     )
-  //     .orderBy(
-  //       desc(announcements.createdAt)
-  //     )
-  //     .limit(5);
+    faqList = await db
+      .select({
+        id: faqs.id,
+        question: faqs.question,
+        answer: faqs.answer,
+        category: faqs.category,
+      })
+      .from(faqs)
+      .orderBy(
+        asc(faqs.displayOrder),
+        asc(faqs.id)
+      );
 
 
 
-  // } catch (err) {
+    announcementList = await db
+      .select({
+        id: announcements.id,
+        title: announcements.title,
+        content: announcements.content,
+        type: announcements.type,
+        createdAt: announcements.createdAt,
+      })
+      .from(announcements)
+      .where(
+        eq(announcements.isPublished, true)
+      )
+      .orderBy(
+        desc(announcements.createdAt)
+      )
+      .limit(5);
 
-  //   console.error(
-  //     "Home page DB load error:",
-  //     err
-  //   );
 
-  // }
+
+  } catch (err) {
+
+    console.error(
+      "Home page DB load error:",
+      err
+    );
+
+  }
 
 
 

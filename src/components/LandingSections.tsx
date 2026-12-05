@@ -55,6 +55,7 @@ export interface SponsorItem {
   website: string | null;
   description: string | null;
   logoText: string | null;
+  logoUrl: string | null;
 }
 
 export interface AnnouncementItem {
@@ -168,7 +169,7 @@ export function LandingSections({
               transition={{ delay: 0.1 }}
               className="max-w-4xl text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white"
             >
-              National Inter Polytechnic{" "}
+              National Level {" "}
               <span className="bg-gradient-to-r from-[#54089E] via-[#9D17B7] to-[#D926A9] bg-clip-text text-transparent dark:from-fuchsia-300 dark:via-purple-300 dark:to-pink-400">
                 Programming Contest
               </span>
@@ -288,7 +289,7 @@ export function LandingSections({
             },
             {
               label: "Prize Pool",
-              value: 80000,
+              value: "To Be Announced",
               prefix: "BDT ",
               sub: "Cash + Crests",
               icon: Trophy,
@@ -316,7 +317,7 @@ export function LandingSections({
             {
               label: "Deadline",
               textValue: "20 Dec",
-              sub: "1–20 Dec 2026",
+              sub: "5–20 Dec 2026",
               icon: CalendarCheck,
             },
           ].map((stat, idx) => (
@@ -721,7 +722,7 @@ export function LandingSections({
             {
               step: "02",
               title: "Pay Fee",
-              desc: "Send BDT 800 / 1200 / 1500 via bKash, Nagad, Rocket, or Bank.",
+              desc: "Send BDT 800 / 1200 / 1500 via bKash, Nagad.",
               icon: CreditCard,
             },
             {
@@ -775,65 +776,134 @@ export function LandingSections({
       {/* 10. PRIZE SECTION */}
       <section className="border-y border-purple-200/60 bg-gradient-to-b from-purple-50/60 to-white py-16 dark:border-purple-900/40 dark:from-[#110824] dark:to-[#090514]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
           <SectionHeading
             eyebrow="Rewards"
-            title="BDT 80,000 Prize Pool & Awards"
-            subtitle="Celebrating top algorithmic problem-solvers with cash prizes, trophies, crests, and national certificates."
+            title="Prize Pool & Awards"
+            subtitle="Recognizing outstanding performers from Polytechnic and School categories with prizes, trophies, and certificates."
           />
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {PRIZE_STRUCTURE.map((p, idx) => (
+
+          <div className="grid gap-8 md:grid-cols-2">
+
+
+            {[
+              {
+                category: "Polytechnic",
+                prizes: [
+                  {
+                    rank: "1st Place",
+                    medal: "🥇",
+                    prize: "Prize"
+                  },
+                  {
+                    rank: "2nd Place",
+                    medal: "🥈",
+                    prize: "Prize"
+                  },
+                  {
+                    rank: "3rd Place",
+                    medal: "🥉",
+                    prize: "Prize"
+                  }
+                ]
+              },
+
+              {
+                category: "School",
+                prizes: [
+                  {
+                    rank: "1st Place",
+                    medal: "🥇",
+                    prize: "Prize"
+                  },
+                  {
+                    rank: "2nd Place",
+                    medal: "🥈",
+                    prize: "Prize"
+                  },
+                  {
+                    rank: "3rd Place",
+                    medal: "🥉",
+                    prize: "Prize"
+                  }
+                ]
+              }
+
+            ].map((category, idx) => (
+
               <motion.div
-                key={p.rank}
+                key={category.category}
                 variants={fadeUp}
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.08 }}
-                className={`relative overflow-hidden rounded-3xl border ${p.border} bg-white p-7 text-center shadow-xl dark:bg-[#150C2B]`}
+                viewport={{ once:true }}
+                transition={{delay:idx * 0.1}}
+
+                className="rounded-3xl border border-purple-200 bg-white p-7 shadow-xl dark:border-purple-900/50 dark:bg-[#150C2B]"
               >
-                <div
-                  className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${p.gradient} text-4xl shadow-lg`}
-                >
-                  {p.medal}
-                </div>
-                <div className="text-xs font-bold uppercase tracking-widest text-[#D926A9]">
-                  {p.rank}
-                </div>
-                <h3 className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">
-                  {p.title}
+
+
+                <h3 className="mb-6 text-center text-2xl font-black text-[#54089E] dark:text-fuchsia-300">
+                  {category.category}
                 </h3>
-                <div className="mt-3 text-3xl font-black text-[#54089E] dark:text-fuchsia-300">
-                  {p.amount}
+
+
+
+                <div className="space-y-4">
+
+
+                  {category.prizes.map((p)=>(
+                    
+                    <div
+                      key={p.rank}
+                      className="flex items-center justify-between rounded-2xl border border-purple-100 bg-purple-50 px-5 py-4 dark:border-purple-800 dark:bg-[#1C1138]"
+                    >
+
+
+                      <div className="flex items-center gap-4">
+
+                        <span className="text-3xl">
+                          {p.medal}
+                        </span>
+
+
+                        <div>
+                          <p className="font-bold text-slate-900 dark:text-white">
+                            {p.rank}
+                          </p>
+
+                          <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Winner Award
+                          </p>
+                        </div>
+
+                      </div>
+
+
+
+                      <span className="text-lg font-black text-[#D926A9]">
+                        {p.prize}
+                      </span>
+
+
+                    </div>
+
+                  ))}
+
+
                 </div>
-                <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
-                  {p.extras}
-                </p>
+
+
               </motion.div>
+
+
             ))}
+
+
           </div>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {SPECIAL_AWARDS.map((sa) => (
-              <div
-                key={sa.title}
-                className="rounded-2xl border border-purple-200/80 bg-white p-5 shadow-sm dark:border-purple-900/50 dark:bg-[#150C2B]"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-2xl">{sa.icon}</span>
-                  <span className="rounded-lg bg-purple-100 px-2.5 py-1 text-xs font-bold text-[#54089E] dark:bg-purple-900/50 dark:text-fuchsia-300">
-                    {sa.prize}
-                  </span>
-                </div>
-                <h4 className="mt-3 font-bold text-slate-900 dark:text-white">
-                  {sa.title}
-                </h4>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                  {sa.description}
-                </p>
-              </div>
-            ))}
-          </div>
+
         </div>
       </section>
 
@@ -916,55 +986,232 @@ export function LandingSections({
         </div>
       </section>
 
+
       {/* 14. SPONSORS */}
       <section
         id="sponsors"
         className="border-y border-purple-200/60 bg-purple-50/50 py-16 dark:border-purple-900/40 dark:bg-[#0F0720]"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
           <SectionHeading
             eyebrow="Patrons & Partners"
             title="Sponsors & Event Partners"
             subtitle="Proudly supported by national education boards, ministry patrons, and technology communities."
           />
 
+
           <div className="space-y-8">
+
             {sponsorTiers.map((tier) => {
-              const items = sponsors.filter((s) => s.tier === tier);
-              if (items.length === 0) return null;
-              return (
-                <div key={tier}>
-                  <h3 className="mb-3 text-center text-xs font-bold uppercase tracking-widest text-[#D926A9]">
-                    {tier} {tier === "Gold" || tier === "Silver" || tier === "Bronze" ? "Sponsors" : "Partners"}
-                  </h3>
-                  <div className="flex flex-wrap justify-center gap-4">
-                    {items.map((sp) => (
-                      <a
-                        key={sp.id}
-                        href={sp.website || "#sponsors"}
-                        target={sp.website ? "_blank" : undefined}
-                        rel="noreferrer"
-                        className="flex min-w-[210px] max-w-xs flex-1 flex-col items-center rounded-2xl border border-purple-200/80 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-[#D926A9] dark:border-purple-900/50 dark:bg-[#160D2E]"
-                      >
-                        <div className="mb-2 rounded-xl bg-gradient-to-r from-[#54089E] to-[#D926A9] px-3.5 py-1.5 font-mono text-sm font-black text-white">
-                          {sp.logoText || sp.name}
-                        </div>
-                        <div className="text-sm font-bold text-slate-900 dark:text-white">
-                          {sp.name}
-                        </div>
-                        {sp.description && (
-                          <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                            {sp.description}
-                          </div>
-                        )}
-                      </a>
-                    ))}
-                  </div>
-                </div>
+
+              const items = sponsors.filter(
+                (s) => s.tier === tier
               );
+
+
+              if(items.length === 0)
+                return null;
+
+
+              return (
+
+                <div key={tier}>
+
+
+                  <h3 className="mb-4 text-center text-xs font-bold uppercase tracking-widest text-[#D926A9]">
+
+                    {tier}
+
+                    {
+                      tier === "Gold" ||
+                      tier === "Silver" ||
+                      tier === "Bronze"
+                      ?
+                      " Sponsors"
+                      :
+                      " Partners"
+                    }
+
+                  </h3>
+
+
+
+                  <div className="flex flex-wrap justify-center gap-5">
+
+
+                    {items.map((sp)=>(
+
+
+                      <a
+
+                        key={sp.id}
+
+                        href={
+                          sp.website || "#sponsors"
+                        }
+
+                        target={
+                          sp.website
+                          ?
+                          "_blank"
+                          :
+                          undefined
+                        }
+
+                        rel="noreferrer"
+
+
+                        className="
+                        flex
+                        min-w-[220px]
+                        max-w-xs
+                        flex-1
+                        flex-col
+                        items-center
+                        rounded-2xl
+                        border
+                        border-purple-200/80
+                        bg-white
+                        p-5
+                        text-center
+                        shadow-sm
+                        transition
+                        hover:-translate-y-1
+                        hover:border-[#D926A9]
+                        dark:border-purple-900/50
+                        dark:bg-[#160D2E]
+                        "
+
+
+                      >
+
+
+
+                        {/* LOGO */}
+
+                        <div
+                          className="
+                          relative
+                          mb-4
+                          h-32
+                          w-full
+                          overflow-hidden
+                          rounded-2xl
+                          bg-white
+                          "
+                        >
+
+                          {
+                            sp.logoUrl
+                            ?
+
+                            <Image
+
+                                src={sp.logoUrl}
+                                alt={sp.name}
+                                fill
+                                className="
+                                object-contain
+                                p-3
+                                "
+                            />
+
+
+                            :
+
+                            <div
+                              className="
+                              rounded-xl
+                              bg-gradient-to-r
+                              from-[#54089E]
+                              to-[#D926A9]
+                              px-4
+                              py-2
+                              font-mono
+                              text-sm
+                              font-black
+                              text-white
+                              "
+                            >
+
+                              {sp.logoText || sp.name}
+
+                            </div>
+
+                          }
+
+
+                        </div>
+
+
+
+
+
+                        {/* NAME */}
+
+                        <div
+                          className="
+                          text-sm
+                          font-bold
+                          text-slate-900
+                          dark:text-white
+                          "
+                        >
+
+                          {sp.name}
+
+                        </div>
+
+
+
+
+
+                        {/* DESCRIPTION */}
+
+                        {
+                          sp.description && (
+
+                            <div
+                              className="
+                              mt-2
+                              text-xs
+                              text-slate-500
+                              dark:text-slate-400
+                              "
+                            >
+
+                              {sp.description}
+
+                            </div>
+
+                          )
+                        }
+
+
+
+                      </a>
+
+
+                    ))}
+
+
+                  </div>
+
+
+                </div>
+
+
+              );
+
             })}
+
+
           </div>
+
+
         </div>
+
       </section>
 
       {/* 15. ORGANIZING COMMITTEE */}
@@ -1067,81 +1314,226 @@ export function LandingSections({
       {/* 16. CONTACT & GOOGLE MAP */}
       <section
         id="contact"
-        className="border-t border-purple-200/60 bg-purple-50/40 py-16 dark:border-purple-900/40 dark:bg-[#0C061B]"
+        className="overflow-hidden border-t border-purple-200/60 bg-purple-50/40 py-16 dark:border-purple-900/40 dark:bg-[#0C061B]"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
           <SectionHeading
             eyebrow="Reach Out"
             title="Contact & Venue Map"
             subtitle="Have questions about registration, institutional squads, or sponsorship? Get in touch."
           />
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-purple-200/80 bg-white p-5 shadow-sm dark:border-purple-900/50 dark:bg-[#140B29]">
+
+          <div className="grid min-w-0 gap-6 lg:grid-cols-2">
+
+
+            {/* CONTACT INFO */}
+            <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+
+
+              {/* Phone */}
+              <div className="min-w-0 rounded-2xl border border-purple-200/80 bg-white p-5 shadow-sm dark:border-purple-900/50 dark:bg-[#140B29]">
+
                 <Phone className="h-6 w-6 text-[#D926A9]" />
+
                 <h3 className="mt-3 font-bold text-slate-900 dark:text-white">
                   Phone Helpline
                 </h3>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+
+
+                <p className="mt-1 break-all text-xs text-slate-600 dark:text-slate-300">
                   +88 01609277637 (Nahid, DPI-CPC)
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-300">
+
+                <p className="break-all text-xs text-slate-600 dark:text-slate-300">
                   +88 01833102819 (Soma Rani Das)
                 </p>
+
               </div>
-              <div className="rounded-2xl border border-purple-200/80 bg-white p-5 shadow-sm dark:border-purple-900/50 dark:bg-[#140B29]">
+
+
+
+
+
+              {/* Email */}
+              <div className="min-w-0 rounded-2xl border border-purple-200/80 bg-white p-5 shadow-sm dark:border-purple-900/50 dark:bg-[#140B29]">
+
                 <Mail className="h-6 w-6 text-[#D926A9]" />
+
+
                 <h3 className="mt-3 font-bold text-slate-900 dark:text-white">
                   Official Emails
                 </h3>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+
+
+                <p className="mt-1 break-all text-xs text-slate-600 dark:text-slate-300">
                   head.computer@dpi.ac
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-300">
+
+
+                <p className="break-all text-xs text-slate-600 dark:text-slate-300">
                   boby.bd@daffodil.group
                 </p>
+
+
               </div>
-              <div className="rounded-2xl border border-purple-200/80 bg-white p-5 shadow-sm sm:col-span-2 dark:border-purple-900/50 dark:bg-[#140B29]">
+
+
+
+
+
+
+
+              {/* Social */}
+              <div className="min-w-0 rounded-2xl border border-purple-200/80 bg-white p-5 shadow-sm sm:col-span-2 dark:border-purple-900/50 dark:bg-[#140B29]">
+
+
                 <h3 className="font-bold text-slate-900 dark:text-white">
                   Official Facebook Pages
                 </h3>
-                <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                  {SOCIAL_LINKS.map((s) => (
+
+
+
+                <div className="mt-3 grid min-w-0 gap-2.5 sm:grid-cols-2">
+
+
+                  {SOCIAL_LINKS.map((s)=>(
+                    
                     <a
                       key={s.url}
                       href={s.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center justify-between rounded-xl border border-purple-100 bg-purple-50/50 px-3.5 py-2.5 text-xs font-semibold text-[#54089E] transition hover:border-[#D926A9] dark:border-purple-900/40 dark:bg-[#1B1035] dark:text-fuchsia-300"
+
+                      className="
+                      flex
+                      min-w-0
+                      items-center
+                      justify-between
+                      rounded-xl
+                      border
+                      border-purple-100
+                      bg-purple-50/50
+                      px-3.5
+                      py-2.5
+                      text-xs
+                      font-semibold
+                      text-[#54089E]
+                      transition
+                      hover:border-[#D926A9]
+                      dark:border-purple-900/40
+                      dark:bg-[#1B1035]
+                      dark:text-fuchsia-300
+                      "
                     >
-                      <span className="truncate pr-2">{s.name}</span>
+
+                      <span className="truncate pr-2">
+                        {s.name}
+                      </span>
+
+
                       <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+
+
                     </a>
+
                   ))}
+
+
                 </div>
+
+
+
+
+
                 <div className="mt-4">
+
                   <Link
                     href="/contact"
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#54089E] to-[#D926A9] px-5 py-2.5 text-xs font-bold text-white shadow"
+                    className="
+                    inline-flex
+                    items-center
+                    gap-2
+                    rounded-xl
+                    bg-gradient-to-r
+                    from-[#54089E]
+                    to-[#D926A9]
+                    px-5
+                    py-2.5
+                    text-xs
+                    font-bold
+                    text-white
+                    shadow
+                    "
                   >
+
                     Send Direct Message →
+
                   </Link>
+
                 </div>
+
+
               </div>
+
+
+
             </div>
 
-            <div className="overflow-hidden rounded-3xl border border-purple-200/80 bg-white shadow-sm dark:border-purple-900/50 dark:bg-[#140B29]">
+
+
+
+
+
+
+
+            {/* MAP */}
+
+            <div
+              className="
+              min-w-0
+              overflow-hidden
+              rounded-3xl
+              border
+              border-purple-200/80
+              bg-white
+              shadow-sm
+              dark:border-purple-900/50
+              dark:bg-[#140B29]
+              "
+            >
+
               <iframe
+
                 title="Daffodil Plaza 71 Auditorium Google Map"
+
                 src="https://maps.google.com/maps?q=Daffodil+Plaza+Sobhanbag+Dhaka&t=&z=16&ie=UTF8&iwloc=&output=embed"
-                className="h-72 w-full border-0 lg:h-full lg:min-h-[300px]"
+
+                className="
+                h-72
+                min-w-0
+                w-full
+                border-0
+                lg:h-full
+                lg:min-h-[300px]
+                "
+
                 loading="lazy"
+
                 referrerPolicy="no-referrer-when-downgrade"
+
               />
+
+
             </div>
+
+
+
           </div>
+
         </div>
+
       </section>
     </div>
   );
