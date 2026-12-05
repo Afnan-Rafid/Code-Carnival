@@ -196,7 +196,7 @@ export const FACULTY_COMMITTEE = [
   {
     name: "Johir Ahemmod Chowduri",
     role: "Advisory Member",
-    designation: "Ex. Instructor, Computer Science & Technology",
+    designation: "Sr. Instructor, Computer Science & Technology",
     phone: "+88 01874290934",
     email: "c1.computer@dpi.ac",
     linkedin: "https://www.linkedin.com",
