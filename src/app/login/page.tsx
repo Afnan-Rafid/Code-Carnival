@@ -297,7 +297,14 @@ className="w-full rounded-xl border bg-purple-50/30 py-3 pl-10 pr-4 text-sm outl
 
 
 </div>
-
+<div className="mb-4 mt-2 flex justify-end">
+  <Link
+    href="/forgot-password"
+    className="text-xs font-semibold text-pink-600 hover:underline"
+  >
+    Forgot Password?
+  </Link>
+</div>
 
 </div>
 

@@ -38,10 +38,54 @@ export default function SignupPage() {
     const cleanEmail = email.trim();
 
 
-    if(password.length < 6){
+    if(password.length < 8){
 
       setError(
-        "Password must be at least 6 characters."
+        "Password must be at least 8 characters."
+      );
+
+      return;
+
+    }
+
+
+    if(!/[A-Z]/.test(password)){
+
+      setError(
+        "Password must contain at least one uppercase letter."
+      );
+
+      return;
+
+    }
+
+
+    if(!/[a-z]/.test(password)){
+
+      setError(
+        "Password must contain at least one lowercase letter."
+      );
+
+      return;
+
+    }
+
+
+    if(!/[0-9]/.test(password)){
+
+      setError(
+        "Password must contain at least one number."
+      );
+
+      return;
+
+    }
+
+
+    if(!/[!@#$%^&*]/.test(password)){
+
+      setError(
+        "Password must contain at least one special character."
       );
 
       return;
@@ -348,7 +392,7 @@ export default function SignupPage() {
                 }
 
 
-                placeholder="Minimum 6 characters"
+                placeholder="Minimum 8 characters"
 
 
                 className="w-full rounded-xl border border-purple-200 py-3 pl-10 pr-4 text-sm outline-none focus:border-[#D926A9] dark:bg-[#1C1138] dark:text-white"
@@ -358,7 +402,37 @@ export default function SignupPage() {
 
 
             </div>
+              {/* Password Requirement */}
 
+              <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+
+                <p>Password must contain:</p>
+
+                <ul className="mt-1 space-y-1">
+
+                  <li className={password.length >= 8 ? "text-green-600" : ""}>
+                    ✓ Minimum 8 characters
+                  </li>
+
+                  <li className={/[A-Z]/.test(password) ? "text-green-600" : ""}>
+                    ✓ One uppercase letter
+                  </li>
+
+                  <li className={/[a-z]/.test(password) ? "text-green-600" : ""}>
+                    ✓ One lowercase letter
+                  </li>
+
+                  <li className={/[0-9]/.test(password) ? "text-green-600" : ""}>
+                    ✓ One number
+                  </li>
+
+                  <li className={/[!@#$%^&*]/.test(password) ? "text-green-600" : ""}>
+                    ✓ One special character
+                  </li>
+
+                </ul>
+
+              </div>
 
           </div>
 

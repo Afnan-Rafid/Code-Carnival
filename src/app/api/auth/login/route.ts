@@ -294,20 +294,52 @@ export async function POST(req: NextRequest) {
     // =========================
 
 
-    const team =
-      await db.query.teams.findFirst({
+    // const team =
+    //   await db.query.teams.findFirst({
 
-        where:
-          eq(
-            teams.captainId,
-            profile.id
-          ),
+    //     where:
+    //       eq(
+    //         teams.captainId,
+    //         profile.id
+    //       ),
 
-      });
-
-
+    //   });
 
 
+
+
+
+
+
+
+    let team = null;
+
+
+    for(let i = 0; i < 5; i++){
+
+      team =
+        await db.query.teams.findFirst({
+
+          where:
+            eq(
+              teams.captainId,
+              profile.id
+            ),
+
+        });
+
+
+      if(team){
+        break;
+      }
+
+
+      // wait 1 second before retry
+      await new Promise(
+        resolve => setTimeout(resolve,1000)
+      );
+
+    }
 
 
 
