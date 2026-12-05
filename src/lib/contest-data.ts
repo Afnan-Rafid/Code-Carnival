@@ -237,7 +237,7 @@ export const STUDENT_COMMITTEE = [
     role: "Programming Mentor, DPI-CPC",
     designation: "Problem Setting & Judge Systems Coordinator",
     phone: "+88 01843761875",
-    email: "afhan2318-403-147@bsdi-bd.org",
+    email: "afnan2318-403-147@bsdi-bd.org",
     linkedin: "https://www.linkedin.com",
     initials: "AR",
   },
