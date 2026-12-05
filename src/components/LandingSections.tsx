@@ -1,6 +1,6 @@
 "use client";
-
-import React from "react";
+import { useEffect, useState } from "react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -117,6 +117,41 @@ export function LandingSections({
   faqs,
   announcements,
 }: LandingProps) {
+
+  const [hasTeam, setHasTeam] = useState(false);
+
+  useEffect(() => {
+    async function checkTeam() {
+      const supabase = createSupabaseBrowserClient();
+
+      if (!supabase) return;
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session?.user) return;
+
+
+      const { data } = await supabase
+        .from("profiles")
+        .select("team_id")
+        .eq("user_id", session.user.id)
+        .single();
+
+
+      if (data?.team_id) {
+        setHasTeam(true);
+      }
+    }
+
+    checkTeam();
+  }, []);
+
+
+
+
+
   const sponsorTiers = [
     "Gold",
     "Silver",
@@ -227,13 +262,23 @@ export function LandingSections({
               transition={{ delay: 0.36 }}
               className="mt-9 flex flex-wrap items-center justify-center gap-4"
             >
-              <Link
-                href="/register"
-                className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#54089E] via-[#7E12C4] to-[#D926A9] px-7 py-3.5 text-base font-bold text-white shadow-xl shadow-purple-700/30 transition hover:scale-[1.02] hover:brightness-110"
-              >
-                Register Now
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
+              {hasTeam ? (
+                <Link
+                  href="/dashboard"
+                  className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#54089E] via-[#7E12C4] to-[#D926A9] px-7 py-3.5 text-base font-bold text-white shadow-xl"
+                >
+                  Go To Dashboard
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              ) : (
+                <Link
+                  href="/register"
+                  className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#54089E] via-[#7E12C4] to-[#D926A9] px-7 py-3.5 text-base font-bold text-white shadow-xl"
+                >
+                  Register Now
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              )}
               <a
                 href="#overview"
                 className="inline-flex items-center gap-2 rounded-2xl border border-purple-300 bg-white/90 px-6 py-3.5 text-base font-bold text-[#54089E] shadow-sm transition hover:border-[#D926A9] hover:bg-purple-50 dark:border-purple-700 dark:bg-[#160D2E] dark:text-white dark:hover:border-fuchsia-400"
@@ -689,7 +734,7 @@ export function LandingSections({
                 </div>
 
                 <Link
-                  href={`/register?size=${tier.members}`}
+                  href={hasTeam ? "/dashboard" : `/register?size=${tier.members}`}
                   className={`mt-8 block rounded-2xl py-3 text-center text-sm font-bold transition ${
                     tier.recommended
                       ? "bg-gradient-to-r from-[#54089E] to-[#D926A9] text-white shadow-lg shadow-purple-500/25 hover:brightness-110"

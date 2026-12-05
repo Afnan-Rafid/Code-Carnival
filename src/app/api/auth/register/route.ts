@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { db } from "@/db";
+import { eq } from "drizzle-orm";
 import { profiles, teams, teamMembers } from "@/db/schema";
 import {
   signSession,
@@ -53,7 +54,30 @@ export async function POST(req: NextRequest) {
       );
 
     }
+    if(![1,2,3].includes(memberCount)){
 
+      return NextResponse.json(
+        {
+          error:"Invalid member count"
+        },
+        {
+          status:400
+        }
+      );
+
+    }    
+    if(members.length !== memberCount){
+
+      return NextResponse.json(
+        {
+          error:"Member count mismatch"
+        },
+        {
+          status:400
+        }
+      );
+
+    }
 
 
     /*
@@ -133,30 +157,65 @@ export async function POST(req: NextRequest) {
 
     if(existingProfile){
 
-      profile = existingProfile;
+    await db
+    .update(profiles)
+    .set({
+
+    fullName:
+    fullName || existingProfile.fullName,
+
+    phone:
+    members[0]?.phone || existingProfile.phone,
+
+    institution:
+    institution || existingProfile.institution,
+
+    studentId:
+    members[0]?.studentId || existingProfile.studentId,
+
+    updatedAt:
+    new Date()
+
+    })
+    .where(eq(
+    profiles.id,
+    existingProfile.id
+    ));
+
+
+    profile = existingProfile;
 
     }
     else{
 
 
       const profileResult =
-        await db
-        .insert(profiles)
-        .values({
+      await db
+      .insert(profiles)
+      .values({
 
-          userId:user.id,
+        userId:user.id,
 
-          fullName:
-            fullName || "Participant",
+        fullName:
+          fullName || "Participant",
 
-          email:
-            user.email!,
+        email:
+          user.email!,
 
-          role:
-            "participant"
+        phone:
+          members[0]?.phone || null,
 
-        })
-        .returning();
+        institution:
+          institution || null,
+
+        studentId:
+          members[0]?.studentId || null,
+
+        role:
+          "participant"
+
+      })
+      .returning();
 
 
 
@@ -165,8 +224,22 @@ export async function POST(req: NextRequest) {
     }
 
 
+    const existingTeam = await db.query.teams.findFirst({
+      where:(teams,{eq}) =>
+        eq(teams.captainId, profile.id)
+    });
 
 
+    if(existingTeam){
+      return NextResponse.json(
+        {
+          error:"You already have a registered team"
+        },
+        {
+          status:400
+        }
+      );
+    }
 
 
     /*
@@ -174,6 +247,70 @@ export async function POST(req: NextRequest) {
     CREATE TEAM
     ========================
     */
+
+    const existingTeamName =
+    await db.query.teams.findFirst({
+
+    where:(teams,{eq}) =>
+      eq(
+        teams.teamName,
+        teamName
+      )
+
+    });
+
+
+    if(existingTeamName){
+
+    return NextResponse.json(
+    {
+    error:"Team name already exists"
+    },
+    {
+    status:400
+    }
+    );
+
+    }
+
+    if(!transactionId){
+
+    return NextResponse.json(
+      {
+      error:"Transaction ID required"
+      },
+      {
+      status:400
+      }
+    );
+
+    }
+
+    const existingPayment =
+    await db.query.teams.findFirst({
+
+    where:(teams,{eq}) =>
+      eq(
+        teams.transactionId,
+        transactionId
+      )
+
+    });
+
+
+    if(existingPayment){
+
+    return NextResponse.json(
+      {
+      error:"Transaction ID already used"
+      },
+      {
+      status:400
+      }
+    );
+
+    }
+
 
 
     const teamResult =

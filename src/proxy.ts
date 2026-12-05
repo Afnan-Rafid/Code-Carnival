@@ -92,7 +92,7 @@ export async function proxy(req: NextRequest) {
 
 
     const {
-      data: {
+      data:{
         user
       }
     } = await supabase.auth.getUser();
@@ -101,10 +101,7 @@ export async function proxy(req: NextRequest) {
 
 
 
-    // Not logged in
-
-    if (!user) {
-
+    if(!user){
 
       return NextResponse.rewrite(
 
@@ -115,14 +112,11 @@ export async function proxy(req: NextRequest) {
 
       );
 
-
     }
 
 
 
 
-
-    // Check user role from profiles table
 
     const {
       data: profile,
@@ -144,14 +138,11 @@ export async function proxy(req: NextRequest) {
 
 
 
-    // Not admin
-
-    if (
+    if(
       error ||
       !profile ||
       profile.role !== "admin"
-    ) {
-
+    ){
 
       return NextResponse.rewrite(
 
@@ -162,12 +153,127 @@ export async function proxy(req: NextRequest) {
 
       );
 
+    }
+
+
+  }
+
+
+
+
+
+
+
+  /*
+  =========================
+  REGISTER PROTECTION
+  =========================
+  */
+
+
+  if(
+    req.nextUrl.pathname === "/register"
+  ){
+
+
+
+    const {
+      data:{
+        user
+      }
+    } = await supabase.auth.getUser();
+
+
+
+
+
+    // Not logged in
+
+    if(!user){
+
+      return NextResponse.redirect(
+
+        new URL(
+          "/login",
+          req.url
+        )
+
+      );
+
+    }
+
+
+
+
+
+
+    // Check profile
+
+    const {
+    data: profile,
+    error: profileError,
+    } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq(
+        "user_id",
+        user.id
+    )
+    .maybeSingle();
+
+    console.log("USER ID:", user.id);
+    console.log("PROFILE:", profile);
+    console.log("PROFILE ERROR:", profileError);
+
+
+
+
+    if(profile){
+
+
+      // Check existing team
+
+      const {
+        data: team
+      } = await supabase
+
+        .from("teams")
+
+        .select("id")
+
+        .eq(
+          "captain_id",
+          profile.id
+        )
+
+        .maybeSingle();
+
+    console.log("TEAM:", team);
+
+
+
+
+
+      if(team){
+
+        return NextResponse.redirect(
+
+          new URL(
+            "/dashboard",
+            req.url
+          )
+
+        );
+
+      }
+
 
     }
 
 
 
   }
+
 
 
 
@@ -182,15 +288,18 @@ export async function proxy(req: NextRequest) {
 
 
 
+
+
 export const config = {
 
 
-  matcher: [
+  matcher:[
 
     "/admin",
 
     "/admin/:path*",
 
+    "/register",
 
   ],
 

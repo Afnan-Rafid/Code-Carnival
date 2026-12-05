@@ -43,7 +43,6 @@ const emptyMember = (): MemberForm => ({
 
 function RegisterForm(){
 
-
 const router = useRouter();
 
 const {toast}=useToast();
@@ -51,9 +50,13 @@ const {toast}=useToast();
 const supabase = createSupabaseBrowserClient();
 
 const [loading,setLoading]=useState(false);
-useEffect(()=>{
 
-  async function checkUser(){
+
+
+
+useEffect(() => {
+
+  async function checkRegistration(){
 
     if(!supabase) return;
 
@@ -66,18 +69,45 @@ useEffect(()=>{
 
 
     if(!user){
-
       router.replace("/login");
-
+      return;
     }
+
+
+    const {data: profile} =
+      await supabase
+      .from("profiles")
+      .select("id")
+      .eq("user_id", user.id)
+      .single();
+
+
+    if(!profile) return;
+
+
+    const {data: team} =
+      await supabase
+      .from("teams")
+      .select("id")
+      .eq("captain_id", profile.id)
+      .maybeSingle();
+
+
+
+    if(team){
+      router.replace("/dashboard");
+    }
+
 
   }
 
 
-  checkUser();
+  checkRegistration();
 
 
-},[router,supabase]);
+},[router]);
+
+
 
 const [error,setError]=useState("");
 
