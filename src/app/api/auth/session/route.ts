@@ -31,9 +31,7 @@ export async function GET(){
         user:{
 
           id:
-          "id" in session
-          ? session.id
-          : null,
+          session.id,
 
 
           email:
@@ -49,27 +47,28 @@ export async function GET(){
 
 
 
-          team:
-
+          teamId:
           session.role === "participant"
-
-          ? {
-
-              id:
-              session.teamId,
-
-
-              name:
-              session.teamName,
+          ?
+          session.teamId
+          :
+          null,
 
 
-              code:
-              session.teamCode,
+          teamName:
+          session.role === "participant"
+          ?
+          session.teamName
+          :
+          null,
 
 
-            }
-
-          : null,
+          teamCode:
+          session.role === "participant"
+          ?
+          session.teamCode
+          :
+          null,
 
 
         }

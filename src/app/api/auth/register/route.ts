@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { db } from "@/db";
 import { profiles, teams, teamMembers } from "@/db/schema";
-
+import {
+  signSession,
+  getSessionCookieName,
+} from "@/lib/auth";
 export async function POST(req: NextRequest) {
 
   try {
@@ -332,13 +335,30 @@ export async function POST(req: NextRequest) {
     .insert(teamMembers)
     .values(memberData);
 
+    const token = signSession({
+
+      id: user.id,
+
+      profileId: profile.id,
+
+      role: "participant",
+
+      teamId: createdTeam.id,
+
+      teamCode: createdTeam.teamCode,
+
+      teamName: createdTeam.teamName,
+
+      name: profile.fullName,
+
+      email: user.email!,
+
+      authProvider:"supabase",
+
+    });
 
 
-
-
-
-
-    return NextResponse.json({
+    const res = NextResponse.json({
 
       success:true,
 
@@ -349,6 +369,34 @@ export async function POST(req: NextRequest) {
         createdTeam.id
 
     });
+
+
+    res.cookies.set(
+
+      getSessionCookieName(),
+
+      token,
+
+      {
+
+        httpOnly:true,
+
+        sameSite:"lax",
+
+        secure:
+          process.env.NODE_ENV === "production",
+
+        path:"/",
+
+        maxAge:
+          60 * 60 * 24 * 7,
+
+      }
+
+    );
+
+
+    return res;
 
 
 

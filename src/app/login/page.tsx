@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -28,7 +28,88 @@ const [password,setPassword]=useState("");
 
 const [loading,setLoading]=useState(false);
 
+const [checkingAuth,setCheckingAuth]=useState(true);
+
 const [error,setError]=useState("");
+
+
+
+
+// Already logged in check
+useEffect(()=>{
+
+
+async function checkSession(){
+
+try{
+
+
+const res = await fetch(
+"/api/auth/session"
+);
+
+
+const data = await res.json();
+
+
+
+if(data.user){
+
+
+if(data.user.role==="admin"){
+
+  router.replace("/admin");
+
+}
+else{
+
+  if(data.user.teamId){
+
+    router.replace("/dashboard");
+
+  }
+  else{
+
+    router.replace("/");
+
+  }
+
+}
+
+
+return;
+
+
+}
+
+
+
+}
+catch(err){
+
+console.error(
+"Session check failed:",
+err
+);
+
+}
+
+
+
+setCheckingAuth(false);
+
+
+}
+
+
+
+checkSession();
+
+
+},[router]);
+
+
+
 
 
 
@@ -95,8 +176,8 @@ toast({
 title:"Welcome back!",
 
 description:
-data.user?.fullName
-? `Welcome ${data.user.fullName}`
+data.user?.email
+? `Welcome ${data.user.email}`
 :"Login successful",
 
 type:"success"
@@ -108,13 +189,13 @@ type:"success"
 
 if(data.user?.role==="admin"){
 
-router.replace("/admin");
+  router.replace("/admin");
 
 }
 
 else{
 
-router.replace("/dashboard");
+  router.replace("/");
 
 }
 
@@ -149,6 +230,24 @@ setLoading(false);
 
 
 
+if(checkingAuth){
+
+return (
+
+<div className="flex min-h-[75vh] items-center justify-center">
+
+<Loader2 className="h-8 w-8 animate-spin text-pink-600"/>
+
+</div>
+
+);
+
+}
+
+
+
+
+
 
 
 return (
@@ -157,9 +256,6 @@ return (
 
 
 <div className="w-full rounded-3xl border border-purple-200 bg-white p-7 shadow-xl dark:border-purple-900 dark:bg-[#140B29]">
-
-
-
 
 
 <div className="mb-6 text-center">
@@ -243,10 +339,7 @@ placeholder="team@college.ac"
 
 className="w-full rounded-xl border bg-purple-50/30 py-3 pl-10 pr-4 text-sm outline-none focus:border-pink-500"
 
->
-
-
-</input>
+/>
 
 
 </div>
@@ -297,14 +390,25 @@ className="w-full rounded-xl border bg-purple-50/30 py-3 pl-10 pr-4 text-sm outl
 
 
 </div>
+
+
 <div className="mb-4 mt-2 flex justify-end">
-  <Link
-    href="/forgot-password"
-    className="text-xs font-semibold text-pink-600 hover:underline"
-  >
-    Forgot Password?
-  </Link>
+
+<Link
+
+href="/forgot-password"
+
+className="text-xs font-semibold text-pink-600 hover:underline"
+
+>
+
+Forgot Password?
+
+</Link>
+
+
 </div>
+
 
 </div>
 

@@ -22,7 +22,7 @@ import {
 
 import { BrandLogo } from "./BrandLogo";
 import { useTheme } from "./Providers";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+// import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 
 const NAV_ITEMS = [
@@ -122,151 +122,94 @@ export function Navbar() {
 
   useEffect(()=>{
 
-    let mounted = true;
+  let mounted = true;
 
 
-    const checkSession = async()=>{
+  async function checkSession(){
 
-      try{
-
-
-        const sessionRes =
-          await fetch("/api/auth/session");
+  try{
 
 
-        if(sessionRes.ok){
+  const res = await fetch(
+  "/api/auth/session?refresh=true",
+  {
+    cache:"no-store",
+    headers:{
+      "Cache-Control":"no-cache"
+    }
+  }
+  );
 
-          const sessionData =
-            await sessionRes.json();
 
-
-          if(
-            mounted &&
-            sessionData.user
-          ){
-
-            setUserName(
-              sessionData.user.name ||
-              sessionData.user.fullName ||
-              sessionData.user.email ||
-              "User"
-            );
-
-            if(sessionData.user.team){
-              setHasTeam(true);
-            }
-            else{
-              setHasTeam(false);
-            }
-            return;
-
-          }
-
-        }
+  const data = await res.json();
 
 
 
-        const supabase =
-          createSupabaseBrowserClient();
+  if(
+  mounted &&
+  data.user
+  ){
+
+  setUserName(
+    data.user.name ||
+    data.user.email ||
+    "User"
+  );
+
+
+  setTeamName(
+    data.user.teamName || ""
+  );
+
+
+  setHasTeam(
+    Boolean(
+      data.user.teamId
+    )
+  );
+
+  return;
+
+  }
+
+
+  if(mounted){
+
+  setUserName("");
+
+  setTeamName("");
+
+  setHasTeam(false);
+
+  }
 
 
 
-        if(!supabase){
-          return;
-        }
+  }
+  catch(err){
+
+  console.error(
+  "Navbar session error",
+  err
+  );
+
+
+  }
+
+
+  }
 
 
 
-        const {
-          data:{
-            user
-          }
-        } =
-        await supabase.auth.getUser();
+  checkSession();
 
 
 
-        if(
-          mounted &&
-          user
-        ){
+  return()=>{
 
-          setUserName(
-            user.user_metadata?.name ||
-            user.email ||
-            "User"
-          );
+  mounted=false;
 
-        }
-
-
-
-
-        const {
-          data:listener
-        } =
-        supabase.auth.onAuthStateChange(
-          (_event,session)=>{
-
-
-            if(!mounted){
-              return;
-            }
-
-
-
-            if(session?.user){
-
-              setUserName(
-                session.user.user_metadata?.name ||
-                session.user.email ||
-                "User"
-              );
-
-            }
-            else{
-
-              setUserName("");
-
-            }
-
-
-          }
-        );
-
-
-
-        return ()=>{
-
-          listener.subscription.unsubscribe();
-
-        };
-
-
-
-      }
-      catch(err){
-
-        console.error(
-          "Session check error",
-          err
-        );
-
-      }
-
-    };
-
-
-
-    checkSession();
-
-
-
-    return()=>{
-
-      mounted=false;
-
-    };
+  };
 
 
   },[pathname]);
@@ -295,6 +238,10 @@ export function Navbar() {
     finally{
 
       setUserName("");
+
+      setTeamName("");
+
+      setHasTeam(false);
 
       setMenuOpen(false);
 
@@ -512,7 +459,7 @@ className="hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#54089E
 Register
 </Link>
 
-) : hasTeam ? (
+) : hasTeam || teamName ?  (
 
 <Link
 href="/dashboard"
@@ -657,7 +604,7 @@ className="flex-1 rounded-xl bg-gradient-to-r from-[#54089E] to-[#D926A9] px-4 p
 Register
 </Link>
 
-) : hasTeam ? (
+)  : hasTeam || teamName ?  (
 
 <Link
 href="/dashboard"

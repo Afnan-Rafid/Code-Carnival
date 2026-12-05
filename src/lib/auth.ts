@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { createSupabaseServerClient } from "./supabase/server";
 
 
+
 export type SessionUser =
   | {
       id: string;
@@ -18,9 +19,9 @@ export type SessionUser =
       id: string;
       profileId: string;
       role: "participant";
-      teamId: string;
-      teamCode: string;
-      teamName: string;
+      teamId: string | null;
+      teamCode: string | null;
+      teamName: string | null;
       name: string;
       email: string;
       authProvider?: "supabase" | "otp" | "local";
@@ -30,12 +31,20 @@ export type SessionUser =
 
 const SESSION_COOKIE_NAME = "cc_session";
 
-const SECRET = process.env.AUTH_SECRET ?? "";
+
+const SECRET =
+  process.env.AUTH_SECRET ?? "";
+
 
 
 if(!SECRET){
-  throw new Error("AUTH_SECRET is missing");
+
+  throw new Error(
+    "AUTH_SECRET is missing"
+  );
+
 }
+
 
 
 export const ADMIN_EMAIL =
@@ -43,16 +52,31 @@ export const ADMIN_EMAIL =
 
 
 
-export function signSession(payload:SessionUser){
 
-  const data = Buffer.from(
-    JSON.stringify({
-      ...payload,
-      exp:
-        Date.now() +
-        1000 * 60 * 60 * 24 * 7,
-    })
-  ).toString("base64url");
+
+export function signSession(
+  payload:SessionUser
+){
+
+
+  const data =
+    Buffer.from(
+
+      JSON.stringify({
+
+        ...payload,
+
+        exp:
+          Date.now()
+          +
+          1000 * 60 * 60 * 24 * 7,
+
+      })
+
+    )
+    .toString("base64url");
+
+
 
 
 
@@ -66,6 +90,9 @@ export function signSession(payload:SessionUser){
     .digest("base64url");
 
 
+
+
+
   return `${data}.${sig}`;
 
 }
@@ -73,8 +100,11 @@ export function signSession(payload:SessionUser){
 
 
 
+
+
+
 export function verifySessionToken(
- token:string | undefined
+  token:string | undefined
 ):SessionUser | null{
 
 
@@ -82,13 +112,23 @@ export function verifySessionToken(
     !token ||
     !token.includes(".")
   ){
+
     return null;
+
   }
 
 
 
-  const [data,sig] =
-    token.split(".");
+
+
+  const [
+    data,
+    sig
+  ] =
+  token.split(".");
+
+
+
 
 
   const expectedSig =
@@ -102,9 +142,17 @@ export function verifySessionToken(
 
 
 
-  if(sig !== expectedSig){
+
+
+  if(
+    sig !== expectedSig
+  ){
+
     return null;
+
   }
+
+
 
 
 
@@ -113,79 +161,117 @@ export function verifySessionToken(
 
     const parsed =
       JSON.parse(
-        Buffer.from(
+
+        Buffer
+        .from(
           data,
           "base64url"
-        ).toString()
+        )
+        .toString()
+
       );
 
 
 
+
+
     if(
-      Date.now() > parsed.exp
+      Date.now()
+      >
+      parsed.exp
     ){
+
       return null;
+
     }
 
 
 
-    if(parsed.role==="admin"){
+
+
+    if(
+      parsed.role === "admin"
+    ){
 
       return {
 
-        id:parsed.id,
+        id:
+          parsed.id,
 
-        role:"admin",
+        role:
+          "admin",
 
-        email:parsed.email,
+        email:
+          parsed.email,
 
-        name:parsed.name,
+        name:
+          parsed.name,
 
         authProvider:
           parsed.authProvider || "local"
 
       };
 
+
     }
 
 
 
+
+
+
     if(
-      parsed.role==="participant"
+      parsed.role === "participant"
     ){
 
       return {
 
-        id:parsed.id,
+
+        id:
+          parsed.id,
+
 
         profileId:
           parsed.profileId,
 
-        role:"participant",
+
+        role:
+          "participant",
+
 
         teamId:
-          parsed.teamId,
+          parsed.teamId ?? null,
+
 
         teamCode:
-          parsed.teamCode,
+          parsed.teamCode ?? null,
+
 
         teamName:
-          parsed.teamName,
+          parsed.teamName ?? null,
+
 
         name:
           parsed.name ||
-          parsed.teamName,
+          "Participant",
+
 
         email:
           parsed.email,
+
 
         authProvider:
           parsed.authProvider ||
           "supabase"
 
+
       };
 
+
     }
+
+
+
 
 
     return null;
@@ -199,7 +285,12 @@ export function verifySessionToken(
 
   }
 
+
 }
+
+
+
+
 
 
 
@@ -209,10 +300,15 @@ export async function getSession():
 Promise<SessionUser | null>{
 
 
-  // Cookie session
+
+  // =========================
+  // COOKIE SESSION
+  // =========================
+
 
   const cookieStore =
     await cookies();
+
 
 
 
@@ -223,44 +319,77 @@ Promise<SessionUser | null>{
 
 
 
+
+
   const cookieSession =
     verifySessionToken(token);
 
 
 
+
+
   if(cookieSession){
+
     return cookieSession;
+
   }
 
 
 
 
-  // Supabase fallback
+
+
+
+  // =========================
+  // SUPABASE FALLBACK
+  // =========================
+
 
   try{
 
 
-    const supabase = await createSupabaseServerClient();
+    const supabase =
+      await createSupabaseServerClient();
 
-    if (!supabase) {
+
+
+    if(!supabase){
+
       return null;
+
     }
+
+
+
+
 
     const {
-      data: { user },
-      error: supabaseError,
-    } = await supabase.auth.getUser();
+
+      data:{
+        user
+
+      },
+
+      error
+
+    }
+    =
+    await supabase.auth.getUser();
 
 
-    if (supabaseError || !user) {
+
+
+
+    if(
+      error ||
+      !user
+    ){
+
       return null;
+
     }
 
 
-
-    if(!user){
-      return null;
-    }
 
 
 
@@ -271,9 +400,15 @@ Promise<SessionUser | null>{
 
 
 
+
+
     if(!email){
+
       return null;
+
     }
+
+
 
 
 
@@ -283,6 +418,7 @@ Promise<SessionUser | null>{
       await db.query.profiles.findFirst({
 
         where:
+
           eq(
             profiles.userId,
             user.id
@@ -293,30 +429,48 @@ Promise<SessionUser | null>{
 
 
 
+
     if(!profile){
+
       return null;
+
     }
 
 
 
 
 
-    if(profile.role==="admin"){
 
+
+
+    // ADMIN
+
+    if(
+      profile.role === "admin"
+    ){
 
       return {
 
-        id:user.id,
 
-        role:"admin",
+        id:
+          user.id,
+
+
+        role:
+          "admin",
+
 
         email,
+
 
         name:
           profile.fullName ||
           "CodeCarnival Admin",
 
-        authProvider:"supabase"
+
+        authProvider:
+          "supabase"
+
 
       };
 
@@ -327,10 +481,17 @@ Promise<SessionUser | null>{
 
 
 
+
+
+
+
+    // PARTICIPANT
+
     const team =
       await db.query.teams.findFirst({
 
         where:
+
           eq(
             teams.captainId,
             profile.id
@@ -342,66 +503,71 @@ Promise<SessionUser | null>{
 
 
 
-    if(!team){
-      return null;
-    }
-
-
-
 
 
     return {
 
 
-      id:user.id,
+      id:
+        user.id,
 
 
       profileId:
         profile.id,
 
 
-      role:"participant",
+      role:
+        "participant",
 
 
       teamId:
-        team.id,
+        team?.id ?? null,
 
 
       teamCode:
-        team.teamCode,
+        team?.teamCode ?? null,
 
 
       teamName:
-        team.teamName,
+        team?.teamName ?? null,
 
 
       name:
-        team.teamName,
+        profile.fullName,
 
 
       email,
 
 
-      authProvider:"supabase"
+      authProvider:
+        "supabase"
 
 
     };
 
 
 
+
+
   }
   catch(err){
+
 
     console.error(
       "Session error:",
       err
     );
 
+
     return null;
+
 
   }
 
+
 }
+
+
 
 
 

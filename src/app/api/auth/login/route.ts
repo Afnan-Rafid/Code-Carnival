@@ -8,13 +8,14 @@ import {
 } from "@/lib/auth";
 import { eq } from "drizzle-orm";
 
+
 export async function POST(req: NextRequest) {
 
   try {
 
     const {
-    email,
-    password,
+      email,
+      password,
     } = await req.json();
 
 
@@ -63,11 +64,9 @@ export async function POST(req: NextRequest) {
 
 
 
-
     // =========================
     // SUPABASE LOGIN
     // =========================
-
 
     const {
       data,
@@ -81,8 +80,6 @@ export async function POST(req: NextRequest) {
           String(password),
 
       });
-
-
 
 
 
@@ -102,17 +99,14 @@ export async function POST(req: NextRequest) {
 
 
 
-
     const user =
       data.user;
 
 
 
-
     // =========================
-    // EMAIL VERIFICATION CHECK
+    // EMAIL VERIFY CHECK
     // =========================
-
 
     if(!user.email_confirmed_at){
 
@@ -131,12 +125,9 @@ export async function POST(req: NextRequest) {
 
 
 
-
-
     // =========================
     // GET PROFILE
     // =========================
-
 
     const profile =
       await db.query.profiles.findFirst({
@@ -148,9 +139,6 @@ export async function POST(req: NextRequest) {
           ),
 
       });
-
-
-
 
 
 
@@ -172,15 +160,11 @@ export async function POST(req: NextRequest) {
 
 
 
-
     // =========================
     // ADMIN LOGIN
     // =========================
 
-
-    if(
-      profile.role === "admin"
-    ){
+    if(profile.role === "admin"){
 
 
       const token =
@@ -204,7 +188,6 @@ export async function POST(req: NextRequest) {
 
 
 
-
       const res =
         NextResponse.json({
 
@@ -215,11 +198,9 @@ export async function POST(req: NextRequest) {
             email:
               cleanEmail,
 
-          },
+          }
 
         });
-
-
 
 
 
@@ -251,10 +232,8 @@ export async function POST(req: NextRequest) {
 
       return res;
 
+
     }
-
-
-
 
 
 
@@ -264,10 +243,8 @@ export async function POST(req: NextRequest) {
     // PARTICIPANT CHECK
     // =========================
 
+    if(profile.role !== "participant"){
 
-    if(
-      profile.role !== "participant"
-    ){
 
       return NextResponse.json(
         {
@@ -279,7 +256,28 @@ export async function POST(req: NextRequest) {
         }
       );
 
+
     }
+
+
+
+
+
+
+    // =========================
+    // FIND TEAM (OPTIONAL)
+    // =========================
+
+    const team =
+      await db.query.teams.findFirst({
+
+        where:
+          eq(
+            teams.captainId,
+            profile.id
+          ),
+
+      });
 
 
 
@@ -289,115 +287,48 @@ export async function POST(req: NextRequest) {
 
 
     // =========================
-    // FIND TEAM
-    // captainId -> profiles.id
-    // =========================
-
-
-    // const team =
-    //   await db.query.teams.findFirst({
-
-    //     where:
-    //       eq(
-    //         teams.captainId,
-    //         profile.id
-    //       ),
-
-    //   });
-
-
-
-
-
-
-
-
-    let team = null;
-
-
-    for(let i = 0; i < 5; i++){
-
-      team =
-        await db.query.teams.findFirst({
-
-          where:
-            eq(
-              teams.captainId,
-              profile.id
-            ),
-
-        });
-
-
-      if(team){
-        break;
-      }
-
-
-      // wait 1 second before retry
-      await new Promise(
-        resolve => setTimeout(resolve,1000)
-      );
-
-    }
-
-
-
-    if(!team){
-
-      return NextResponse.json(
-        {
-          error:
-            "No Team Found. Please contact support",
-        },
-        {
-          status:404,
-        }
-      );
-
-    }
-
-
-
-
-
-
-
-    // =========================
-    // CREATE SESSION
+    // CREATE PARTICIPANT SESSION
     // =========================
 
 
     const token =
       signSession({
+
         id:user.id,
 
 
         profileId:
           profile.id,
 
+
         role:"participant",
 
+
         teamId:
-          team.id,
+          team?.id ?? "",
+
 
         teamCode:
-          team.teamCode,
+          team?.teamCode ?? "",
+
 
         teamName:
-          team.teamName,
+          team?.teamName ?? "",
+
 
         name:
-          team.teamName,
+          profile.fullName,
+
 
         email:
           cleanEmail,
 
+
         authProvider:
           "supabase",
 
-      });
 
+      });
 
 
 
@@ -409,22 +340,33 @@ export async function POST(req: NextRequest) {
 
         user:{
 
+
           role:
             "participant",
 
+
           teamId:
-            team.id,
+            team?.id ?? null,
+
 
           teamCode:
-            team.teamCode,
+            team?.teamCode ?? null,
+
 
           teamName:
-            team.teamName,
+            team?.teamName ?? null,
+
 
           email:
             cleanEmail,
 
+
         },
+
+
+        hasTeam:
+          !!team,
+
 
       });
 
@@ -461,7 +403,6 @@ export async function POST(req: NextRequest) {
 
 
 
-
     return res;
 
 
@@ -479,14 +420,22 @@ export async function POST(req: NextRequest) {
     );
 
 
+
     return NextResponse.json(
+
       {
+
         error:
           "Login failed",
+
       },
+
       {
+
         status:500,
+
       }
+
     );
 
 

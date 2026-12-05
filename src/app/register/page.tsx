@@ -256,11 +256,10 @@ type:"success"
 
 });
 
-
+await new Promise(resolve => setTimeout(resolve, 300));
+router.refresh();
 
 router.push("/dashboard");
-
-router.refresh();
 
 
 
