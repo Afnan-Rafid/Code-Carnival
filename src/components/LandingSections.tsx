@@ -289,7 +289,7 @@ export function LandingSections({
             },
             {
               label: "Prize Pool",
-              value: "To Be Announced",
+              textValue: "To Be Announced",
               prefix: "BDT ",
               sub: "Cash + Crests",
               icon: Trophy,
